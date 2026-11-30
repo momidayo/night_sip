@@ -31,6 +31,7 @@
   --bokeh-a:     rgba(255, 196, 96, .30);
   --bokeh-b:     rgba(255, 150, 60, .18);
   --sw1:#3a2415; --sw2:#7a4a1e; --sw3:#c8913f; --sw4:#e8d3a8;
+  --chrome: rgba(16, 11, 7, .58); --chrome-soft: rgba(16, 11, 7, .34);
 }
 /* ---------- MODE: Moon & Stars ---------- */
 [data-theme="moon"] {
@@ -51,6 +52,7 @@
   --bokeh-a:     rgba(180, 200, 255, .26);
   --bokeh-b:     rgba(120, 200, 255, .16);
   --sw1:#2a3a72; --sw2:#4a5da8; --sw3:#8fa2dd; --sw4:#e0d3b4;
+  --chrome: rgba(8, 13, 32, .58); --chrome-soft: rgba(8, 13, 32, .34);
 }
 /* ---------- MODE: City Night ---------- */
 [data-theme="city"] {
@@ -71,6 +73,7 @@
   --bokeh-a:     rgba(255, 140, 210, .26);
   --bokeh-b:     rgba(90, 220, 240, .18);
   --sw1:#5e1f45; --sw2:#26304f; --sw3:#c0417f; --sw4:#6b5566;
+  --chrome: rgba(11, 8, 17, .58); --chrome-soft: rgba(11, 8, 17, .34);
 }
 
 /* Webフォントが読めない環境でも明朝で見えるようフォールバックを積んでおく */
@@ -78,6 +81,17 @@
   --f-en: 'Cormorant Garamond', 'Cormorant', 'Hiragino Mincho ProN', 'Times New Roman', serif;
   --f-jp: 'Shippori Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', 'YuMincho', 'MS PMincho', serif;
   color-scheme: dark;
+
+  /* すりガラスの厚み。大きい面ほど厚く曇らせる */
+  --blur-thin:  16px;
+  --blur-reg:   26px;
+  --blur-thick: 38px;
+  --sat: 150%;
+  /* 上端に当たる光。ガラスの縁に見せる */
+  --edge: rgba(255, 255, 255, .13);
+  --edge-soft: rgba(255, 255, 255, .05);
+  /* 動きの曲線。跳ね返さず、すっと止まる */
+  --ease: cubic-bezier(.32, .72, 0, 1);
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { height: 100%; }
@@ -85,7 +99,7 @@ html { background: var(--bg); }
 body {
   margin: 0;
   font-family: var(--f-jp);
-  font-weight: 400; font-size: 15px; line-height: 1.85; letter-spacing: .04em;
+  font-weight: 400; font-size: 15px; line-height: 1.85; letter-spacing: .012em;
   color: var(--text);
   background: var(--bg);
   background-image: var(--sky);
@@ -105,10 +119,10 @@ body {
 }
 
 /* ---------- masthead ---------- */
-.masthead { text-align: center; padding: 26px 0 4px; }
+.masthead { text-align: center; padding: 34px 0 4px; }
 .logo {
   font-family: var(--f-en); font-weight: 400; font-style: italic;
-  font-size: 40px; line-height: 1; letter-spacing: .02em;
+  font-size: 40px; line-height: 1.02; letter-spacing: -.018em;
   background: linear-gradient(180deg, var(--text) 0%, var(--gold) 55%, var(--gold-2) 100%);
   -webkit-background-clip: text; background-clip: text; color: transparent;
   filter: drop-shadow(0 0 18px rgba(229,190,118,.22));
@@ -120,7 +134,14 @@ body {
 }
 .tagline { font-family: 'Shippori Mincho', serif; font-size: 12.5px; color: var(--dim); margin-top: 12px; letter-spacing: .16em; }
 
-.hairline { height: 1px; background: linear-gradient(90deg, transparent, var(--line), transparent); margin: 20px 0 4px; }
+.hairline { height: 1px; background: linear-gradient(90deg, transparent, var(--line), transparent); margin: 26px 0 4px; }
+
+/* 下から静かに浮かび上がる。スクロールして目に入った時点で一度だけ */
+.reveal { opacity: 0; transform: translateY(22px); }
+.reveal.in {
+  opacity: 1; transform: none;
+  transition: opacity .8s var(--ease), transform .8s var(--ease);
+}
 
 /* ---------- screen heading ---------- */
 .screen-head { text-align: center; padding: 20px 0 22px; }
@@ -130,21 +151,25 @@ body {
 /* ---------- panel ---------- */
 .panel {
   position: relative;
-  border: 1px solid var(--line); border-radius: 22px;
-  background: linear-gradient(180deg, var(--panel), rgba(0,0,0,.28));
-  backdrop-filter: blur(8px);
-  box-shadow: 0 18px 50px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.04);
-  padding: 24px 18px;
+  border: 1px solid var(--edge-soft); border-radius: 28px;
+  background: linear-gradient(180deg, var(--panel), rgba(0,0,0,.20));
+  backdrop-filter: blur(var(--blur-reg)) saturate(var(--sat));
+  -webkit-backdrop-filter: blur(var(--blur-reg)) saturate(var(--sat));
+  box-shadow: 0 18px 46px rgba(0,0,0,.42), inset 0 1px 0 var(--edge);
+  padding: 28px 20px;
 }
-.panel + .panel { margin-top: 16px; }
+.panel + .panel { margin-top: 20px; }
 
 /* ---------- screens ---------- */
 .screen { display: none; }
 .screen.active { display: block; animation: rise .55s cubic-bezier(.22,.9,.28,1) both; }
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 
-.ask-jp { font-family: var(--f-en); font-size: 27px; line-height: 1.35; text-align: center; font-style: italic; }
-.ask-sub { text-align: center; font-size: 12px; color: var(--dim); letter-spacing: .14em; margin: 10px 0 26px; }
+.ask-jp {
+  font-family: var(--f-en); font-size: clamp(32px, 9vw, 42px);
+  line-height: 1.12; letter-spacing: -.022em; text-align: center; font-style: italic;
+}
+.ask-sub { text-align: center; font-size: 14px; color: var(--dim); letter-spacing: .02em; margin: 14px 0 34px; }
 
 /* ---------- mood circles ---------- */
 .mood-grid {
@@ -187,20 +212,54 @@ select option { background: var(--bg-2); color: var(--text); }
   display: inline-flex; align-items: center; justify-content: center; gap: 9px;
   width: 100%; padding: 14px 20px; margin-top: 14px;
   font-weight: 500; font-size: 15px; letter-spacing: .18em;
-  color: var(--gold); background: linear-gradient(180deg, rgba(229,190,118,.13), rgba(229,190,118,.04));
-  border: 1px solid var(--line-strong); border-radius: 999px; cursor: pointer;
+  color: var(--bg); background: var(--gold);
+  border: 1px solid transparent; border-radius: 999px; cursor: pointer;
   transition: box-shadow .25s, transform .2s, background .25s;
 }
-.btn:hover { box-shadow: var(--glow); transform: translateY(-1px); background: linear-gradient(180deg, rgba(229,190,118,.22), rgba(229,190,118,.07)); }
-.btn svg { width: 17px; height: 17px; stroke: var(--gold); fill: none; stroke-width: 1.2; }
+.btn:hover { box-shadow: var(--glow); transform: translateY(-1px); filter: brightness(1.06); }
+.btn svg { width: 17px; height: 17px; stroke: currentColor; fill: none; stroke-width: 1.4; }
 .btn.sm { width: auto; padding: 8px 18px; font-size: 12.5px; letter-spacing: .1em; margin-top: 0; }
-.btn.plain { border-color: var(--line); color: var(--dim); background: transparent; }
+.btn.plain { border-color: var(--line-strong); color: var(--text); background: transparent; }
+.btn.plain:hover { filter: none; background: rgba(255,255,255,.05); }
+
+/* 区切り線の下に置き、そこを越えたら画面の上に貼り付く。
+   中身は画面ごとに入れ替える */
+#stickTop { height: 1px; margin-top: -1px; }
+.topbar {
+  position: sticky; top: 0; z-index: 9;
+  display: flex; justify-content: space-between; align-items: flex-start;
+  margin: 0 -18px; padding: 12px 18px;
+  transition: background .25s ease, border-color .25s ease;
+  border-bottom: 1px solid transparent;
+}
+.topbar[hidden] { display: none; }
+/* 貼り付いている間だけ、下の内容と混ざらないよう曇らせる */
+.topbar.stuck {
+  background: var(--chrome);
+  backdrop-filter: blur(var(--blur-thick)) saturate(var(--sat));
+  -webkit-backdrop-filter: blur(var(--blur-thick)) saturate(var(--sat));
+  border-bottom-color: var(--edge);
+}
+.head-btn {
+  pointer-events: auto; position: relative;
+  width: 44px; height: 44px; border-radius: 14px; padding: 0;
+  display: grid; place-items: center; cursor: pointer;
+  background: var(--chrome);
+  backdrop-filter: blur(var(--blur-thin)) saturate(var(--sat));
+  -webkit-backdrop-filter: blur(var(--blur-thin)) saturate(var(--sat));
+  border: 1px solid var(--line);
+  transition: border-color .2s, box-shadow .2s, transform .2s;
+}
+.head-btn:hover { border-color: var(--line-strong); box-shadow: var(--glow); }
+.head-btn svg { width: 20px; height: 20px; stroke: var(--gold); fill: none; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+.head-btn[hidden] { display: none; }
 
 .backlink {
   display: inline-flex; align-items: center; gap: 8px; background: none; border: none;
   color: var(--dim); font-family: inherit; font-size: 13px; cursor: pointer; padding: 0;
 }
 .backlink:hover { color: var(--gold); }
+.backlink[hidden] { display: none; }
 
 /* ---------- master's line ---------- */
 .master { text-align: center; margin: 0 0 22px; }
@@ -238,13 +297,13 @@ select option { background: var(--bg-2); color: var(--text); }
 }
 
 .c-body { padding: 18px 18px 20px; }
-.c-name { font-family: var(--f-en); font-size: 25px; line-height: 1.1; color: var(--text); }
+.c-name { font-family: var(--f-en); font-size: 25px; line-height: 1.08; letter-spacing: -.014em; color: var(--text); }
 .c-kana { font-size: 12px; color: var(--dim); letter-spacing: .1em; margin-top: 4px; }
 .c-word {
   font-family: 'Shippori Mincho', serif; font-size: 12.5px; color: var(--gold);
   margin-top: 10px; letter-spacing: .08em;
 }
-.c-desc { font-size: 13px; line-height: 1.95; color: var(--dim); margin: 12px 0 14px; }
+.c-desc { font-size: 13px; line-height: 1.95; letter-spacing: .018em; color: var(--dim); margin: 12px 0 14px; }
 .c-mat {
   display: flex; gap: 10px; align-items: baseline;
   font-size: 12.5px; line-height: 1.9; color: var(--text);
@@ -298,7 +357,7 @@ select option { background: var(--bg-2); color: var(--text); }
 /* ---------- calendar ---------- */
 .cal-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
 .cal-title {
-  font-family: var(--f-en); font-size: 24px; letter-spacing: .06em;
+  font-family: var(--f-en); font-size: 24px; letter-spacing: -.004em;
   display: flex; align-items: center; gap: 10px;
   background: none; border: none; color: var(--text); cursor: pointer;
   padding: 4px 10px; border-radius: 12px; transition: background .2s;
@@ -411,21 +470,22 @@ select option { background: var(--bg-2); color: var(--text); }
 .rec .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .rec .info { flex: 1; min-width: 0; }
 /* 記録の中身。カレンダー・フィード・相手のページで共通して使う */
-.rn { font-family: var(--f-en); font-size: 19px; line-height: 1.2; }
+.rn { font-family: var(--f-en); font-size: 19px; line-height: 1.16; letter-spacing: -.01em; }
 .rb { font-size: 11.5px; color: var(--dim); display: flex; align-items: center; gap: 5px; margin-top: 3px; }
 .rb svg { width: 11px; height: 11px; flex: none; stroke: var(--gold-2); fill: none; stroke-width: 1.3; }
-.rmemo { font-size: 12px; color: var(--dim); line-height: 1.8; margin-top: 8px; }
+.rmemo { font-size: 12px; letter-spacing: .02em; color: var(--dim); line-height: 1.8; margin-top: 8px; }
 .rstars { color: var(--gold); font-size: 12px; letter-spacing: .22em; margin-top: 7px; }
 .mood-chip {
   display: inline-flex; align-items: center; gap: 5px; margin-top: 8px;
   font-size: 11px; padding: 3px 11px; border-radius: 999px; border: 1px solid currentColor;
 }
-.del { background: none; border: none; color: var(--faint); font-size: 11px; cursor: pointer; padding: 4px 0 0; }
+.rec-acts { display: flex; gap: 14px; }
+.del { background: none; border: none; color: var(--faint); font-size: 11px; cursor: pointer; padding: 6px 0 0; }
 .del:hover { color: var(--gold); }
 
 .stats { display: flex; gap: 10px; margin-top: 18px; }
 .stat { flex: 1; text-align: center; padding: 14px 6px; border: 1px solid var(--line); border-radius: 16px; background: rgba(0,0,0,.2); }
-.stat b { display: block; font-family: var(--f-en); font-size: 27px; color: var(--gold); font-weight: 400; }
+.stat b { display: block; font-family: var(--f-en); font-size: 27px; letter-spacing: -.012em; color: var(--gold); font-weight: 400; }
 .stat span { font-size: 10.5px; letter-spacing: .16em; color: var(--dim); }
 
 .empty { text-align: center; color: var(--faint); font-size: 13px; line-height: 2.2; padding: 34px 10px; }
@@ -553,7 +613,7 @@ select option { background: var(--bg-2); color: var(--text); }
 }
 button.count { cursor: pointer; transition: border-color .2s, box-shadow .2s; }
 button.count:hover { border-color: var(--line-strong); box-shadow: var(--glow); }
-.count b { display: block; font-family: var(--f-en); font-size: 22px; color: var(--gold); font-weight: 400; }
+.count b { display: block; font-family: var(--f-en); font-size: 22px; letter-spacing: -.01em; color: var(--gold); font-weight: 400; }
 .count span { font-size: 10.5px; color: var(--dim); letter-spacing: .08em; }
 .dot-badge {
   position: absolute; top: 8px; right: 10px; width: 7px; height: 7px;
@@ -643,13 +703,21 @@ button.count:hover { border-color: var(--line-strong); box-shadow: var(--glow); 
 .coll-item .c { font-family: var(--f-en); font-size: 12px; color: var(--gold); }
 
 /* ---------- bottom nav ---------- */
+/* 浮いている操作面。内容はこの下を流れていく */
 .nav {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 8;
   display: flex; max-width: 430px; margin: 0 auto;
   padding: 12px 10px calc(14px + env(safe-area-inset-bottom));
-  background: linear-gradient(180deg, transparent, var(--bg) 46%);
-  backdrop-filter: blur(10px);
-  border-top: 1px solid var(--line);
+  background: var(--chrome);
+  backdrop-filter: blur(var(--blur-thick)) saturate(var(--sat));
+  -webkit-backdrop-filter: blur(var(--blur-thick)) saturate(var(--sat));
+  border-top: 1px solid var(--edge);
+}
+/* 内容とぶつかる境目を線で切らず、やわらかく溶かす */
+.nav::before {
+  content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 26px;
+  background: linear-gradient(180deg, transparent, var(--chrome-soft));
+  pointer-events: none;
 }
 .nav button {
   flex: 1; min-width: 0; background: none; border: none; cursor: pointer; padding: 4px 0;
@@ -667,25 +735,53 @@ button.count:hover { border-color: var(--line-strong); box-shadow: var(--glow); 
   font-family: var(--f-en); font-style: italic; font-size: 22px; line-height: 1.5;
   color: var(--gold-2); opacity: .85;
 }
-.note { font-size: 11.5px; color: var(--faint); line-height: 2; text-align: center; margin-top: 16px; }
+.note { font-size: 11.5px; letter-spacing: .024em; color: var(--faint); line-height: 2; text-align: center; margin-top: 16px; }
 
 /* ---------- day sheet ---------- */
-#dayModal, #pickModal, #menuModal, #notifModal {
+#dayModal, #pickModal, #menuModal, #notifModal, #tutModal, #editModal {
   position: fixed; inset: 0; z-index: 30;
   display: flex; align-items: center; justify-content: center; padding: 20px 16px;
 }
 #pickModal, #menuModal, #notifModal { z-index: 32; }
-#dayModal[hidden], #pickModal[hidden], #menuModal[hidden], #notifModal[hidden] { display: none; }
+#editModal { z-index: 33; }
+#tutModal { z-index: 34; }
+#dayModal[hidden], #pickModal[hidden], #menuModal[hidden],
+#notifModal[hidden], #tutModal[hidden], #editModal[hidden] { display: none; }
+.edit-sheet { max-width: 396px; }
+
+/* ---------- tutorial ---------- */
+.tut-sheet { max-width: 352px; padding-top: 26px; }
+.tut-step { min-height: 236px; }
+.tut-art { width: 100%; display: block; margin-bottom: 18px; }
+.tut-num {
+  font-family: var(--f-en); font-size: 11px; letter-spacing: .22em;
+  color: var(--gold-2); margin-bottom: 8px;
+}
+.tut-title { font-weight: 500; font-size: 18px; letter-spacing: .02em; margin-bottom: 14px; }
+.tut-body { font-size: 13.5px; line-height: 2.05; letter-spacing: .018em; color: var(--dim); }
+.tut-body b { color: var(--text); font-weight: 500; }
+.sym { display: flex; align-items: center; gap: 12px; margin-top: 13px; font-size: 12.5px; }
+.sym .mark {
+  flex: none; min-width: 34px; height: 30px; padding: 0 9px; border-radius: 999px;
+  border: 1px solid var(--line-strong); color: var(--gold);
+  display: grid; place-items: center; font-size: 13px;
+}
+.sym .mark svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1.3; }
+.sym .mark.filled svg { fill: currentColor; }
+.sym span { color: var(--dim); line-height: 1.7; }
+.tut-dots { display: flex; justify-content: center; gap: 7px; margin: 20px 0 16px; }
+.tut-dots i {
+  width: 6px; height: 6px; border-radius: 50%; background: var(--line-strong);
+  opacity: .4; transition: .25s;
+}
+.tut-dots i.on { opacity: 1; background: var(--gold); width: 18px; border-radius: 3px; }
+.tut-nav { display: flex; gap: 10px; }
+.tut-nav .btn { flex: 1; width: auto; margin-top: 0; }
+.tut-nav .btn[hidden] { display: none; }
 
 /* ---------- notifications ---------- */
-.bell {
-  position: absolute; top: 18px; left: 0; width: 38px; height: 38px;
-  background: none; border: 1px solid var(--line); border-radius: 12px;
-  cursor: pointer; display: grid; place-items: center; padding: 0;
-  transition: border-color .2s, box-shadow .2s;
-}
-.bell svg { width: 19px; height: 19px; stroke: var(--gold); fill: none; stroke-width: 1.2; stroke-linejoin: round; }
-.bell:hover { border-color: var(--line-strong); box-shadow: var(--glow); }
+.bell svg, .hamburger span { pointer-events: none; }
+.hamburger { gap: 4px; display: grid; place-content: center; }
 .bell-dot {
   position: absolute; top: 6px; right: 6px; width: 8px; height: 8px;
   border-radius: 50%; background: var(--gold); box-shadow: var(--glow);
@@ -706,14 +802,7 @@ button.count:hover { border-color: var(--line-strong); box-shadow: var(--glow); 
 
 /* ---------- hamburger + menu ---------- */
 .screen-head { position: relative; }
-.hamburger {
-  position: absolute; top: 18px; right: 0; width: 38px; height: 38px;
-  background: none; border: 1px solid var(--line); border-radius: 12px;
-  cursor: pointer; display: grid; place-content: center; gap: 4px; padding: 0;
-  transition: border-color .2s, box-shadow .2s;
-}
 .hamburger span { display: block; width: 17px; height: 1.4px; background: var(--gold); border-radius: 1px; }
-.hamburger:hover { border-color: var(--line-strong); box-shadow: var(--glow); }
 .menu-sheet { max-width: 330px; }
 .menu-item {
   display: flex; align-items: center; gap: 13px; width: 100%;
@@ -733,16 +822,30 @@ button.count:hover { border-color: var(--line-strong); box-shadow: var(--glow); 
   animation: fadeIn .28s ease both;
 }
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-@keyframes sheetIn { from { transform: scale(.94); opacity: 0; } to { transform: none; opacity: 1; } }
+/* ただ現れるのではなく、ガラスが曇りながら立ち上がる */
+@keyframes sheetIn {
+  from { transform: scale(.94); opacity: 0;
+         backdrop-filter: blur(0px) saturate(100%);
+         -webkit-backdrop-filter: blur(0px) saturate(100%); }
+  to   { transform: none; opacity: 1;
+         backdrop-filter: blur(var(--blur-thick)) saturate(var(--sat));
+         -webkit-backdrop-filter: blur(var(--blur-thick)) saturate(var(--sat)); }
+}
 .modal-sheet {
   position: relative; width: 100%; max-width: 396px; max-height: 80vh; overflow-y: auto;
-  border: 1px solid var(--line-strong); border-radius: 24px;
-  background: linear-gradient(180deg, var(--panel-2), rgba(0,0,0,.72));
-  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-  box-shadow: 0 26px 70px rgba(0,0,0,.8), inset 0 1px 0 rgba(255,255,255,.05), var(--glow);
+  border: 1px solid var(--line-strong); border-radius: 26px;
+  background: linear-gradient(180deg, var(--panel-2), rgba(0,0,0,.52));
+  backdrop-filter: blur(var(--blur-thick)) saturate(var(--sat));
+  -webkit-backdrop-filter: blur(var(--blur-thick)) saturate(var(--sat));
+  box-shadow: 0 30px 80px rgba(0,0,0,.72), inset 0 1px 0 var(--edge), var(--glow);
   padding: 20px 18px 24px;
-  animation: sheetIn .3s cubic-bezier(.2,.9,.3,1) both;
+  animation: sheetIn .34s var(--ease) both;
+  scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent;
 }
+.modal-sheet::-webkit-scrollbar { width: 5px; }
+.modal-sheet::-webkit-scrollbar-track { background: transparent; }
+.modal-sheet::-webkit-scrollbar-thumb { background: var(--line); border-radius: 3px; }
+.modal-sheet::-webkit-scrollbar-thumb:hover { background: var(--line-strong); }
 .modal-close {
   position: absolute; top: 12px; right: 14px; width: 32px; height: 32px;
   background: none; border: none; color: var(--faint); font-size: 22px;
@@ -750,6 +853,19 @@ button.count:hover { border-color: var(--line-strong); box-shadow: var(--glow); 
 }
 .modal-close:hover { color: var(--gold); }
 body.sheet-open { overflow: hidden; }
+/* シートが出たら、背後を一段奥へ下げる */
+.app { transform-origin: 50% 38%; transition: transform .34s var(--ease), filter .34s var(--ease); }
+body.sheet-open .app { transform: scale(.985); filter: brightness(.88); }
+
+/* 押した瞬間に返事をする。離してからでは遅い */
+.btn:active, .mood:active, .nav button:active, .menu-item:active, .mode-card:active,
+.person:active, .recent:active, .theme-dot:active, .fav-star:active, .like:active,
+.seg:active, button.count:active, .hamburger:active, .bell:active, .fav-btn:active,
+.photo-add:active, .arrow:active, .cal-title:active, .star:active, .day.has:active {
+  transform: scale(.96);
+  transition: transform 90ms ease-out;
+}
+.day.has:active .num { background: rgba(255,255,255,.10); }
 
 /* ---------- toast ---------- */
 #toast {
@@ -759,6 +875,37 @@ body.sheet-open { overflow: hidden; }
   transition: .3s; z-index: 30; box-shadow: var(--glow); font-family: 'Shippori Mincho', serif;
 }
 #toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ============================================================
+   端末の設定に合わせる
+   動きを減らす／透明を減らす／コントラストを上げる
+   ============================================================ */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .08s !important;
+  }
+  .app, body.sheet-open .app { transform: none !important; filter: none !important; }
+  .screen.active, .modal-sheet, .modal-back { animation: none !important; }
+  #days.slide-l, #days.slide-r { animation: none !important; }
+  .reveal { opacity: 1 !important; transform: none !important; }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .panel, .modal-sheet, .nav, .modal-back, #gate {
+    backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+  }
+  .panel, .modal-sheet { background: var(--bg-2); }
+  .nav { background: var(--bg); }
+  .modal-back { background: rgba(0, 0, 0, .62); }
+  .nav::before { display: none; }
+}
+
+@media (prefers-contrast: more) {
+  .panel, .modal-sheet, .nav { border-color: var(--line-strong); }
+  .c-desc, .rmemo, .tut-body, .note, .hint { color: var(--text); }
+}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -803,6 +950,18 @@ body.sheet-open { overflow: hidden; }
     <div class="tagline">その一杯が、特別な夜をつくる。</div>
     <div class="hairline"></div>
   </header>
+
+  <!-- 区切り線の下に置き、越えたら画面の上で固定する -->
+  <div id="stickTop"></div>
+  <div class="topbar" id="topbar">
+    <button class="head-btn" id="btnPlus" aria-label="記録する" hidden>
+      <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+    <button class="head-btn bell" id="btnNotif" aria-label="通知" hidden>
+      <svg viewBox="0 0 24 24"><path d="M18 16v-5a6 6 0 1 0-12 0v5l-1.6 2.4h15.2z"/><path d="M9.5 20.5a2.6 2.6 0 0 0 5 0"/></svg>
+      <i class="bell-dot" id="notifDot" hidden></i></button>
+    <button class="head-btn hamburger" id="btnMenu" aria-label="メニュー" hidden>
+      <span></span><span></span><span></span></button>
+  </div>
 
   <!-- ============ ① 気分を選ぶ ============ -->
   <section id="s-mood" class="screen active">
@@ -849,7 +1008,7 @@ body.sheet-open { overflow: hidden; }
     </div>
 
     <div class="panel">
-      <div class="form-title">このカクテルを記録する</div>
+      <div class="form-title" id="formTitle">飲んだ一杯を記録する</div>
       <div class="frow"><label for="fName">カクテル名</label>
         <input type="text" id="fName" list="names" placeholder="Cosmopolitan"><datalist id="names"></datalist></div>
       <div class="frow"><label for="fBar">バー名</label><input type="text" id="fBar" placeholder="Bar Orion"></div>
@@ -928,11 +1087,6 @@ body.sheet-open { overflow: hidden; }
     <div class="screen-head">
       <span class="screen-title">マイページ</span>
       <div class="screen-sub">これまでの一杯と、つながり</div>
-      <button class="bell" id="btnNotif" aria-label="通知">
-        <svg viewBox="0 0 24 24"><path d="M18 16v-5a6 6 0 1 0-12 0v5l-1.6 2.4h15.2z"/><path d="M9.5 20.5a2.6 2.6 0 0 0 5 0"/></svg>
-        <i class="bell-dot" id="notifDot" hidden></i>
-      </button>
-      <button class="hamburger" id="btnMenu" aria-label="メニュー"><span></span><span></span><span></span></button>
     </div>
 
     <div class="panel" id="accountPanel">
@@ -1101,7 +1255,7 @@ body.sheet-open { overflow: hidden; }
   <button data-go="s-mood" class="active">
     <svg viewBox="0 0 24 24"><path d="M20.5 13.5A8.5 8.5 0 0 1 10.5 3.5a8.5 8.5 0 1 0 10 10z"/></svg>Mood</button>
   <button data-go="s-suggest">
-    <svg viewBox="0 0 24 24"><path d="M4 4h16l-7 9v7l-2 1v-8z"/></svg>Recommend</button>
+    <svg viewBox="0 0 24 24"><path d="M4 4h16l-7 9v7l-2 1v-8z"/></svg>Record</button>
   <button data-go="s-feed">
     <svg viewBox="0 0 24 24"><path d="M4 6h10M4 12h16M4 18h13"/><circle cx="19" cy="6" r="2.2"/></svg>Feed</button>
   <button data-go="s-cal">
@@ -1117,6 +1271,60 @@ body.sheet-open { overflow: hidden; }
     <button class="modal-close" id="modalClose" aria-label="閉じる">×</button>
     <div class="rec-date" id="recDate"></div>
     <div id="recList"></div>
+  </div>
+</div>
+
+<!-- ============ 記録を直す ============ -->
+<div id="editModal" hidden>
+  <div class="modal-back" id="editBack"></div>
+  <div class="modal-sheet edit-sheet" role="dialog" aria-modal="true" aria-label="記録を直す">
+    <button class="modal-close" id="editClose" aria-label="閉じる">×</button>
+    <div class="form-title">記録を直す</div>
+
+    <div class="frow"><label for="eName">カクテル名</label>
+      <input type="text" id="eName" list="names"></div>
+    <div class="frow"><label for="eBar">バー名</label><input type="text" id="eBar"></div>
+    <div class="frow"><label for="eDate">飲んだ日</label><input type="date" id="eDate"></div>
+    <div class="frow"><label for="eMood">気分</label><select id="eMood"></select></div>
+    <div class="frow top"><label>写真</label>
+      <div class="photo-row">
+        <span id="ePhotoBox"></span>
+        <button class="photo-add" id="ePhotoAdd" aria-label="写真を選ぶ">＋</button>
+        <button class="linklike" id="ePhotoDel" hidden style="padding:0 0 0 4px">写真を外す</button>
+        <input type="file" id="eFile" accept="image/*" hidden>
+      </div>
+    </div>
+    <div class="frow top"><label for="eMemo">メモ</label><textarea id="eMemo" rows="2"></textarea></div>
+    <div class="frow"><label>評価</label><div class="stars" id="eStars"></div></div>
+    <div class="frow"><label for="eVis">公開範囲</label>
+      <select id="eVis">
+        <option value="private">自分だけ</option>
+        <option value="followers">フォロワーに公開</option>
+      </select></div>
+    <div class="frow"><label></label>
+      <label class="age-check"><input type="checkbox" id="eHideBar"> バー名は伏せる</label></div>
+    <div class="frow"><label>お気に入り</label>
+      <button class="fav-btn" id="eFav" aria-pressed="false">お気に入りに入れる</button></div>
+
+    <div class="auth-btns">
+      <button class="btn sm" id="eSave">保存する</button>
+      <button class="btn sm plain" id="eCancel">やめる</button>
+    </div>
+    <div class="auth-note" id="eNote"></div>
+  </div>
+</div>
+
+<!-- ============ 使い方 ============ -->
+<div id="tutModal" hidden>
+  <div class="modal-back" id="tutBack"></div>
+  <div class="modal-sheet tut-sheet" role="dialog" aria-modal="true" aria-label="使い方">
+    <button class="modal-close" id="tutSkip" aria-label="閉じる">×</button>
+    <div class="tut-step" id="tutStep"></div>
+    <div class="tut-dots" id="tutDots"></div>
+    <div class="tut-nav">
+      <button class="btn plain" id="tutPrev">戻る</button>
+      <button class="btn" id="tutNext">次へ</button>
+    </div>
   </div>
 </div>
 
@@ -1139,6 +1347,9 @@ body.sheet-open { overflow: hidden; }
     <button class="menu-item" data-menu="s-modes">
       <svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8.2 8.2 0 1 0 20 14.5z"/></svg>
       <span>モードを選択</span><i>›</i></button>
+    <button class="menu-item" id="menuTut">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.5 2.5 0 1 1 3.1 2.9v1.6"/><circle cx="12" cy="17" r=".6" fill="currentColor"/></svg>
+      <span>使い方を見る</span><i>›</i></button>
     <button class="menu-item" data-menu="s-liked">
       <svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-9.2A4 4 0 0 1 12 8a4 4 0 0 1 7 2.8C19 15.6 12 20 12 20z"/></svg>
       <span>いいねした記録</span><i>›</i></button>
@@ -1710,6 +1921,37 @@ async function loadFeed() {
     .slice(0, 60);
 }
 
+/* 保存済みの記録を書き換える。
+   photoAction: null=そのまま / 'REMOVE'=外す / データURL=差し替え */
+async function updateRecord(rec, photoAction) {
+  if (!cloudReady()) return false;
+  const patch = {
+    drank_on: rec.date, cocktail_name: rec.cocktail, bar_name: rec.bar || null,
+    mood: rec.mood, memo: rec.memo || null, rating: rec.rating,
+    visibility: rec.visibility === 'followers' ? 'followers' : 'private',
+    hide_bar: !!rec.hide_bar, is_favorite: !!rec.is_favorite
+  };
+
+  if (photoAction === 'REMOVE') {
+    if (rec.photo_path) {
+      const { error } = await sb.storage.from(BUCKET).remove([rec.photo_path]);
+      if (error) { toast('写真を外せませんでした'); console.error(error); return false; }
+      urlCache.delete(rec.photo_path);
+    }
+    patch.photo_path = null;
+  } else if (photoAction) {
+    const path = await uploadPhoto(photoAction, rec.id);   /* 同じ場所に上書きする */
+    if (!path) { toast('写真を保存できませんでした'); return false; }
+    urlCache.delete(path);                                  /* 古いURLを捨てる */
+    patch.photo_path = path;
+  }
+
+  const { error } = await sb.from('records').update(patch).eq('id', rec.id);
+  if (error) { toast('保存できませんでした'); console.error(error); return false; }
+  await refreshRecords();
+  return true;
+}
+
 async function removeRecord(id) {
   if (!cloudReady()) {
     RECORDS = RECORDS.filter(r => String(r.id) !== String(id)); saveRecords(RECORDS); return;
@@ -1927,10 +2169,21 @@ function iso(d) { const t = d || new Date(); return `${t.getFullYear()}-${String
 const SUB_OF = { 's-people': 's-my', 's-user': 's-my', 's-modes': 's-my', 's-liked': 's-my' };
 function show(id) {
   if (id !== 's-cal' && !$('#dayModal').hidden) closeDay();   /* 他の画面へ移るときは閉じる */
+
+  /* 上部バーの中身を画面に合わせる */
+  const plus = id === 's-cal' || id === 's-feed';
+  const mine = id === 's-my';
+  $('#btnPlus').hidden  = !plus;
+  $('#btnNotif').hidden = !mine;
+  $('#btnMenu').hidden  = !mine;
+  $('#topbar').hidden   = !(plus || mine);
+
   $$('.screen').forEach(s => s.classList.toggle('active', s.id === id));
   const lit = SUB_OF[id] || id;
   $$('.nav button').forEach(b => b.classList.toggle('active', b.dataset.go === lit));
   window.scrollTo({ top: 0, behavior: 'smooth' });
+  observeReveals();
+  if (id === 's-suggest' && !hasSuggestion) renderSuggestEmpty();
   if (id === 's-cal') renderCal();
   if (id === 's-feed') renderFeed();
   if (id === 's-my') renderCollection();
@@ -1953,10 +2206,26 @@ function renderMoods() {
 /* ============================================================
    7. SCREEN 02
    ============================================================ */
-let curMood = 'relax';
+let curMood = 'relax', hasSuggestion = false;
+
+/* 気分を選ばずにタブから来たとき。
+   提案は空でも、飲むものが決まっている人はここで記録できる */
+function renderSuggestEmpty() {
+  $('#master').hidden = true;
+  $('#backMood').hidden = true;
+  $('#cards').innerHTML = `<div class="empty">
+    気分を選ぶと、マスターがその夜に合う三杯を並べます。<br>
+    飲むものが決まっているなら、下にそのまま記録できます。
+    <br><br><button class="btn" id="toMood">気分を選ぶ</button></div>`;
+  $('#toMood').addEventListener('click', () => show('s-mood'));
+}
+
 function renderSuggest(moodId, text) {
   const r = suggest(moodId, text);
   curMood = text ? (r.moodIds.find(m => MOOD_BY_ID[m]) || 'relax') : moodId;
+  hasSuggestion = true;
+  $('#master').hidden = false;
+  $('#backMood').hidden = false;
   $('#master .line').textContent = r.line;
   $('#cards').innerHTML = r.list.map(c => `
     <article class="cocktail">
@@ -2141,6 +2410,27 @@ function applyPick() {
   renderCal();
 }
 
+/* ============================================================
+   8.3 REVEAL — 画面に入った要素を一度だけ浮かび上がらせる
+   ============================================================ */
+let revealIO = null;
+function observeReveals() {
+  if (!window.IntersectionObserver) return;
+  if (!revealIO) {
+    revealIO = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return;
+      e.target.classList.add('in');
+      revealIO.unobserve(e.target);     /* 一度出たらもう動かさない */
+    }), { threshold: .08, rootMargin: '0px 0px -8% 0px' });
+  }
+  $$('.panel, .screen-head').forEach(el => {
+    if (el.dataset.rv) return;
+    el.dataset.rv = '1';
+    el.classList.add('reveal');
+    revealIO.observe(el);
+  });
+}
+
 /* --- 月を送る（矢印・横スワイプ共通） --- */
 function changeMonth(step) {
   if (sheetOpen()) closeDay();
@@ -2203,7 +2493,10 @@ function renderRecords() {
         <div class="rstars">${starStr(r.rating)}</div>
         ${cloudReady() ? `<button class="vis-toggle ${r.visibility === 'followers' ? 'on' : ''}"
            data-vis="${r.id}">${r.visibility === 'followers' ? '公開中' : '自分だけ'}</button>` : ''}
-        <button class="del" data-del="${r.id}">削除</button>
+        <div class="rec-acts">
+          ${cloudReady() ? `<button class="del" data-edit="${r.id}">編集</button>` : ''}
+          <button class="del" data-del="${r.id}">削除</button>
+        </div>
       </div></div>`;
   }).join('');
   $$('[data-vis]').forEach(b => b.addEventListener('click', async () => {
@@ -2219,8 +2512,93 @@ function renderRecords() {
     await removeRecord(b.dataset.del);
     renderCal(); toast('削除しました');
   }));
+  $$('[data-edit]').forEach(b => b.addEventListener('click', () => openEdit(b.dataset.edit)));
   wireFavStars($('#recList'));
   fillPhotos($('#recList'));
+}
+
+/* ============================================================
+   8.6 EDIT — 保存済みの記録を直す
+   ============================================================ */
+let editId = null, editRating = 0, editFav = false, editPhoto = null;
+
+function renderEStars() {
+  $('#eStars').innerHTML = [1,2,3,4,5].map(i =>
+    `<button class="star ${i <= editRating ? 'on' : ''}" data-ev="${i}" aria-label="${i}点">${ICON.starO}</button>`).join('');
+  $$('[data-ev]').forEach(s => s.addEventListener('click', () => {
+    editRating = editRating === +s.dataset.ev ? 0 : +s.dataset.ev; renderEStars();
+  }));
+}
+function renderEFav() {
+  const b = $('#eFav');
+  b.classList.toggle('on', editFav);
+  b.setAttribute('aria-pressed', String(editFav));
+  b.textContent = editFav ? 'お気に入り' : 'お気に入りに入れる';
+}
+async function renderEPhoto(rec) {
+  const box = $('#ePhotoBox');
+  if (editPhoto === 'REMOVE') { box.innerHTML = ''; $('#ePhotoDel').hidden = true; return; }
+  if (editPhoto) {
+    box.innerHTML = `<img class="photo-thumb" src="${editPhoto}" alt="">`;
+    $('#ePhotoDel').hidden = false; return;
+  }
+  if (rec.photo_path) {
+    const u = await photoURL(rec.photo_path);
+    box.innerHTML = u ? `<img class="photo-thumb" src="${u}" alt="">` : '';
+    $('#ePhotoDel').hidden = !u;
+  } else { box.innerHTML = ''; $('#ePhotoDel').hidden = true; }
+}
+
+async function openEdit(id) {
+  const r = RECORDS.find(x => String(x.id) === String(id));
+  if (!r) return;
+  editId = r.id; editRating = r.rating || 0; editFav = !!r.is_favorite; editPhoto = null;
+  $('#eName').value = r.cocktail || '';
+  $('#eBar').value = r.bar || '';
+  $('#eDate').value = r.date || iso();
+  $('#eMood').value = r.mood || 'relax';
+  $('#eMemo').value = r.memo || '';
+  $('#eVis').value = r.visibility === 'followers' ? 'followers' : 'private';
+  $('#eHideBar').checked = !!r.hide_bar;
+  $('#eNote').textContent = '';
+  renderEStars(); renderEFav(); renderEPhoto(r);
+  $('#editModal').hidden = false;
+  document.body.classList.add('sheet-open');
+}
+function closeEdit() {
+  $('#editModal').hidden = true;
+  document.body.classList.remove('sheet-open');
+  editId = null; editPhoto = null;
+}
+
+async function saveEdit() {
+  const r = RECORDS.find(x => String(x.id) === String(editId));
+  if (!r) { closeEdit(); return; }
+  const name = $('#eName').value.trim();
+  if (!name) { $('#eNote').textContent = 'カクテル名を入れてください'; $('#eName').focus(); return; }
+
+  const btn = $('#eSave'); btn.disabled = true;
+  $('#eNote').textContent = '保存中…';
+  const okNow = await updateRecord({
+    id: r.id, photo_path: r.photo_path,
+    date: $('#eDate').value || r.date, cocktail: name,
+    bar: $('#eBar').value.trim(), mood: $('#eMood').value,
+    memo: $('#eMemo').value.trim(), rating: editRating,
+    visibility: $('#eVis').value, hide_bar: $('#eHideBar').checked,
+    is_favorite: editFav
+  }, editPhoto);
+  btn.disabled = false;
+  if (!okNow) { $('#eNote').textContent = ''; return; }
+
+  const moved = $('#eDate').value && $('#eDate').value !== r.date;
+  closeEdit();
+  if (moved) {                       /* 日付を変えたら、その月へ移る */
+    const [y, m] = $('#eDate').value.split('-').map(Number);
+    calY = y; calM = m - 1; sel = null;
+    if (sheetOpen()) closeDay();
+  }
+  renderCal(); renderCollection();
+  toast('直しました');
 }
 
 /* --- カレンダーの下に出す直近の記録 --- */
@@ -2690,6 +3068,161 @@ function renderFollows() {
 }
 
 /* ============================================================
+   10.7 TUTORIAL — 初回と、メニューから
+   ============================================================ */
+const K_TUT = 'nightsip.tutorial.v1';
+const sym = (mark, text, filled) =>
+  `<div class="sym"><div class="mark ${filled ? 'filled' : ''}">${mark}</div><span>${text}</span></div>`;
+
+/* 説明に添える画面の縮図。本物と同じ配色と形で描く */
+const L = 'var(--line)', LS = 'var(--line-strong)', G = 'var(--gold)',
+      G2 = 'var(--gold-2)', DIM = 'var(--dim)', FAINT = 'var(--faint)';
+const frame = inner =>
+  `<svg class="tut-art" viewBox="0 0 300 168" role="img" aria-hidden="true">
+     <rect x="1" y="1" width="298" height="166" rx="14" fill="rgba(0,0,0,.26)" stroke="${L}"/>
+     ${inner}</svg>`;
+const bar = (x, y, w, h, c, o) =>
+  `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h / 2}" fill="${c || DIM}" opacity="${o == null ? .5 : o}"/>`;
+
+const ART = {
+  mood: frame(
+    bar(100, 16, 100, 7, G, .8) +
+    [[70, 58], [170, 58], [70, 104], [170, 104]].map(([cx, cy], i) =>
+      `<circle cx="${cx}" cy="${cy}" r="27" fill="none" stroke="${L}"/>
+       <circle cx="${cx}" cy="${cy - 8}" r="4" fill="${['#8FC0AE','#F2B45C','#E8A0BF','#9B8CD6'][i]}"/>
+       ${bar(cx - 16, cy + 6, 32, 5)}`).join('') +
+    `<rect x="36" y="136" width="228" height="20" rx="10" fill="none" stroke="${L}" stroke-dasharray="4 3"/>` +
+    bar(48, 143, 120, 6, FAINT, .7)),
+
+  suggest: frame(
+    `<rect x="18" y="14" width="264" height="140" rx="12" fill="none" stroke="${L}"/>
+     <path d="M52 40 H108 L80 70 Z" fill="none" stroke="${LS}" stroke-width="1.4"/>
+     <path d="M57 45 H103 L80 68 Z" fill="${G2}" opacity=".45"/>
+     <path d="M80 70 V92 M66 94 H94" fill="none" stroke="${LS}" stroke-width="1.4"/>` +
+    bar(126, 36, 96, 9, G, .85) + bar(126, 52, 62, 6) +
+    `<rect x="126" y="68" width="110" height="18" rx="9" fill="none" stroke="${G2}" opacity=".7"/>` +
+    bar(134, 74, 60, 6, G2, .9) +
+    `<rect x="36" y="108" width="228" height="34" rx="9" fill="rgba(0,0,0,.3)"/>
+     <rect x="36" y="108" width="2.5" height="34" fill="${LS}"/>` +
+    bar(48, 116, 26, 6, G2, .9) + bar(48, 128, 180, 6)),
+
+  record: frame(
+    [0, 1, 2].map(i =>
+      bar(26, 22 + i * 26, 44, 7, FAINT, .8) +
+      `<rect x="80" y="${16 + i * 26}" width="194" height="18" rx="6" fill="none" stroke="${L}"/>`).join('') +
+    bar(26, 100, 44, 7, FAINT, .8) +
+    [0, 1, 2, 3, 4].map(i =>
+      `<path d="M${92 + i * 22} 96 l3.4 6.9 7.6 1.1-5.5 5.4 1.3 7.6-6.8-3.6-6.8 3.6 1.3-7.6-5.5-5.4 7.6-1.1z"
+         fill="${i < 4 ? G : 'none'}" stroke="${i < 4 ? G : FAINT}" stroke-width="1"/>`).join('') +
+    `<rect x="26" y="130" width="92" height="22" rx="11" fill="none" stroke="${LS}"/>` +
+    bar(38, 138, 68, 6, G, .9) +
+    `<rect x="128" y="130" width="76" height="22" rx="11" fill="none" stroke="${L}"/>` +
+    bar(140, 138, 52, 6, FAINT, .8)),
+
+  calendar: frame(
+    bar(22, 18, 78, 9, G, .85) +
+    [0, 1, 2, 3].map(r => [0, 1, 2, 3, 4, 5, 6].map(c => {
+      const x = 30 + c * 38, y = 48 + r * 28, hit = (r * 7 + c) % 5 === 1;
+      const seld = r === 1 && c === 3;
+      return `${seld ? `<circle cx="${x}" cy="${y}" r="11" fill="${G}"/>` : ''}
+        ${bar(x - 5, y - 3, 10, 6, seld ? 'rgba(0,0,0,.7)' : DIM, seld ? 1 : .55)}
+        ${hit ? `<circle cx="${x}" cy="${y + 9}" r="2.4" fill="${['#8FC0AE','#E8A0BF','#F2B45C','#7FD2A0'][(r + c) % 4]}"/>` : ''}`;
+    }).join('')).join('')),
+
+  connect: frame(
+    `<circle cx="78" cy="68" r="24" fill="none" stroke="${L}"/>
+     <circle cx="78" cy="60" r="8" fill="${G2}" opacity=".6"/>
+     <path d="M64 82a14 14 0 0 1 28 0" fill="${G2}" opacity=".6"/>
+     <circle cx="222" cy="68" r="24" fill="none" stroke="${LS}"/>
+     <circle cx="222" cy="60" r="8" fill="${G}" opacity=".75"/>
+     <path d="M208 82a14 14 0 0 1 28 0" fill="${G}" opacity=".75"/>
+     <path d="M108 68 H186" stroke="${L}" stroke-dasharray="5 4"/>
+     <path d="M178 62 l8 6 -8 6" fill="none" stroke="${G}" stroke-width="1.4"/>
+     <rect x="104" y="112" width="92" height="24" rx="12" fill="none" stroke="${LS}"/>` +
+    bar(120, 121, 60, 7, G, .9)),
+
+  end: frame(
+    `<circle cx="150" cy="58" r="22" fill="#eef2ff" opacity=".85"/>
+     <circle cx="158" cy="53" r="22" fill="rgba(0,0,0,.26)"/>
+     <path d="M118 104 H182 L150 138 Z" fill="none" stroke="${LS}" stroke-width="1.5"/>
+     <path d="M124 109 H176 L150 136 Z" fill="${G2}" opacity=".4"/>` +
+    [[46, 34], [252, 46], [70, 128], [240, 120], [196, 28]].map(([x, y]) =>
+      `<circle cx="${x}" cy="${y}" r="2" fill="#fff" opacity=".7"/>`).join(''))
+};
+
+const TUTORIAL = [
+  { t: 'ようこそ', art: ART.end, b:
+    'Night Sip は、その日の気分からカクテルを提案して、飲んだ一杯を残しておくためのアプリです。<br><br>' +
+    'メニューを置いていないバーで、何を頼めばいいか分からないときにも使えます。' },
+
+  { t: '気分を選ぶ', art: ART.mood, b:
+    '7つの気分から選ぶだけで提案が出ます。<br><br>' +
+    '自分の気分を詳しく書きたければ、下の欄に<b>今の気分をそのまま思い立ったように書いてください</b>。' +
+    '「疲れたから甘すぎないものを静かに」のように。' +
+    'お酒が飲めない日は「運転するのでノンアルで」と書けば、アルコールは出てきません。' },
+
+  { t: '提案を読む', art: ART.suggest, b:
+    'カクテルごとに、<b>カクテル言葉・材料・ベースのお酒・甘さと強さ</b>が出ます。<br><br>' +
+    '材料が分かれば、メニューがなくても頼めます。「カルーアとミルクのやつ」で伝わります。' },
+
+  { t: '記録する', art: ART.record, b:
+    '飲んだら、バー名・日付・気分・メモ・評価・写真を残せます。<br><br>' +
+    '公開範囲は<b>毎回「自分だけ」から始まります</b>。選ばない限り、誰にも見えません。' +
+    '<b>バー名だけ伏せて公開する</b>こともできます。' },
+
+  { t: 'カレンダー', art: ART.calendar, b:
+    '記録のある日には、その日に選んだ<b>気分の色の点</b>が付きます。' +
+    '日付をタップすると、その日の記録が開きます。<br><br>' +
+    '背景のテーマを変えると、カレンダーに何か素敵な仕掛けが……。' },
+
+  { t: 'つながる', art: ART.connect, b:
+    '友達をフォローすると記録を共有できます。<br><br>' +
+    'フォローは<b>承認制</b>です。相手が承認するまで、記録は1件も見えません。' +
+    'マイページの数字からフォロワーや申請を確認でき、左上のベルに通知が届きます。' },
+
+  { t: '印の意味', b:
+    sym('☆', '<b>お気に入り</b>：自分の記録に付けます。押すと★に変わります。') +
+    sym('<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-9.2A4 4 0 0 1 12 8a4 4 0 0 1 7 2.8C19 15.6 12 20 12 20z"/></svg>',
+        '<b>いいね</b>：フィードで相手の一杯に送ります。', true) +
+    sym('公開中', '<b>公開範囲</b>：自分の記録にだけ出ます。「自分だけ」なら誰にも見えません。') +
+    sym('●', '<b>気分の色</b>：カレンダーの点は、その日に選んだ気分の色です。') },
+
+  { t: 'それでは', art: ART.end, b:
+    'お酒は20歳になってから。体調と量にはお気をつけて。<br><br>' +
+    'この説明は、マイページのメニューからいつでも開けます。' }
+];
+
+let tutAt = 0;
+
+function renderTut() {
+  const s = TUTORIAL[tutAt];
+  $('#tutStep').innerHTML =
+    `${s.art || ''}
+     <div class="tut-num">${tutAt + 1} / ${TUTORIAL.length}</div>
+     <div class="tut-title">${s.t}</div>
+     <div class="tut-body">${s.b}</div>`;
+  $('#tutDots').innerHTML = TUTORIAL.map((_, i) => `<i class="${i === tutAt ? 'on' : ''}"></i>`).join('');
+  $('#tutPrev').hidden = tutAt === 0;
+  $('#tutNext').textContent = tutAt === TUTORIAL.length - 1 ? 'はじめる' : '次へ';
+}
+
+function openTutorial() {
+  tutAt = 0; renderTut();
+  $('#tutModal').hidden = false;
+  document.body.classList.add('sheet-open');
+}
+function closeTutorial() {
+  $('#tutModal').hidden = true;
+  document.body.classList.remove('sheet-open');
+  lsSet(K_TUT, 'done');            /* 一度見たら次からは自動で出さない */
+}
+function tutStep(d) {
+  if (tutAt + d >= TUTORIAL.length) { closeTutorial(); return; }
+  tutAt = Math.max(0, tutAt + d);
+  renderTut();
+}
+
+/* ============================================================
    10.75 NOTIFICATIONS — いいねとフォロー
    既読は「最後に開いた時刻」を端末に覚えておき、
    それより新しいものを未読として数える。
@@ -2811,6 +3344,7 @@ let peopleTab = 'followers';
 function openPeople(tab) { peopleTab = tab; show('s-people'); }
 
 function renderPeople() {
+  if (!cloudReady()) { $('#peopleList').innerHTML = `<div class="empty">ログインすると使えます</div>`; return; }
   $$('.seg').forEach(s => s.classList.toggle('on', s.dataset.seg === peopleTab));
   $('#peopleTitle').textContent =
     peopleTab === 'followers' ? 'フォロワー' : peopleTab === 'following' ? 'フォロー中' : '申請';
@@ -2890,7 +3424,7 @@ async function openUser(id) {
 }
 
 async function renderUser() {
-  if (!viewUser) return;
+  if (!viewUser || !cloudReady()) return;
   const rel = relationTo(viewUser.id);
   const act = rel === 'accepted'
       ? `<button class="btn plain" id="uUnfollow">フォロー中 — 解除する</button>`
@@ -3009,6 +3543,7 @@ async function doSignup() {
   showGate(false);
   show(back || 's-mood');
   toast(back === 's-suggest' ? 'そのまま記録できます' : 'ようこそ');
+  openTutorial();                     /* 新規登録したら必ず案内する */
 }
 
 async function doLogout() {
@@ -3043,6 +3578,12 @@ async function init() {
     renderSuggest('custom', t);
   });
   $('#backMood').addEventListener('click', () => show('s-mood'));
+  /* カレンダーとフィードから、まっすぐ記録へ */
+  const goRecord = () => {
+    show('s-suggest');
+    setTimeout(() => $('#fName').scrollIntoView({ behavior: 'smooth', block: 'center' }), 80);
+  };
+  $('#btnPlus').addEventListener('click', goRecord);
   $('#save').addEventListener('click', saveNow);
   $('#fFav').addEventListener('click', () => { favPick = !favPick; renderFavBtn(); });
   renderFavBtn();
@@ -3094,7 +3635,9 @@ async function init() {
 
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
-    if (!$('#notifModal').hidden) closeNotifs();
+    if (!$('#tutModal').hidden) closeTutorial();
+    else if (!$('#editModal').hidden) closeEdit();
+    else if (!$('#notifModal').hidden) closeNotifs();
     else if (!$('#menuModal').hidden) openMenu(false);
     else if (!$('#pickModal').hidden) closePick();
     else if (sheetOpen()) closeDay();
@@ -3139,8 +3682,34 @@ async function init() {
   $('#menuClose').addEventListener('click', () => openMenu(false));
   $('#menuBack').addEventListener('click', () => openMenu(false));
   $$('.menu-item').forEach(b => b.addEventListener('click', () => {
-    openMenu(false); show(b.dataset.menu);
+    openMenu(false);
+    if (b.dataset.menu) show(b.dataset.menu);
   }));
+  $('#eMood').innerHTML = MOODS.map(m => `<option value="${m.id}">${m.plain}</option>`).join('');
+  $('#eSave').addEventListener('click', saveEdit);
+  $('#eCancel').addEventListener('click', closeEdit);
+  $('#editClose').addEventListener('click', closeEdit);
+  $('#editBack').addEventListener('click', closeEdit);
+  $('#eFav').addEventListener('click', () => { editFav = !editFav; renderEFav(); });
+  $('#ePhotoAdd').addEventListener('click', () => $('#eFile').click());
+  $('#ePhotoDel').addEventListener('click', () => {
+    editPhoto = 'REMOVE';
+    renderEPhoto(RECORDS.find(x => String(x.id) === String(editId)) || {});
+  });
+  $('#eFile').addEventListener('change', e => {
+    const f = e.target.files[0]; if (!f) return;
+    shrink(f, url => {
+      editPhoto = url;
+      renderEPhoto(RECORDS.find(x => String(x.id) === String(editId)) || {});
+    });
+    e.target.value = '';
+  });
+
+  $('#menuTut').addEventListener('click', () => { openMenu(false); openTutorial(); });
+  $('#tutNext').addEventListener('click', () => tutStep(1));
+  $('#tutPrev').addEventListener('click', () => tutStep(-1));
+  $('#tutSkip').addEventListener('click', closeTutorial);
+  $('#tutBack').addEventListener('click', closeTutorial);
   $('#modesBack').addEventListener('click', () => show('s-my'));
   $('#likedBack').addEventListener('click', () => show('s-my'));
 
@@ -3152,6 +3721,14 @@ async function init() {
 
   renderMoonToday();
   setTheme(lsGet(K_THEME) || 'bar');
+  /* 区切り線が画面から出たら、バーを貼り付いた見た目にする */
+  if (window.IntersectionObserver) {
+    new IntersectionObserver(
+      ([e]) => $('#topbar').classList.toggle('stuck', e.intersectionRatio === 0),
+      { threshold: [0] }
+    ).observe($('#stickTop'));
+  }
+
   window.addEventListener('resize', drawSky);
 
   /* 前回のログインが残っていれば引き継ぐ */
@@ -3172,6 +3749,9 @@ async function init() {
   if (!ready) $('#gLocal').hidden = false;   /* 接続できないときの逃げ道 */
   showGate(false);
   show('s-mood');
+
+  /* この端末で一度も見ていなければ、使い方を出す */
+  if (!lsGet(K_TUT)) openTutorial();
 }
 window.show = show;          /* HTML 内の onclick から呼ぶため */
 init();
